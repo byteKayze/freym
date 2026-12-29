@@ -1,3 +1,6 @@
+Independent Linux run after corrections; original source audit exact base commit 7ca8e2d9412163d9a6984a237b0b1deaa5707802.
+RED: 8/8 new semantic checks failed before fix; FIFO timeout reproduced (2 seconds) before guard.
+GREEN (exact rebuilt Linux release):
 PASS 01 UTF-8 BOM, Cyrillic and isolated processes
 PASS 02 independent exact metric oracle
 PASS 03 equal histogram, 100x contiguous slow burst
@@ -17,3 +20,16 @@ PASS 16 seeded random data independent oracle
 PASS 17 official PresentMon golden trace v1 (actual upstream test dataset, not game run)
 PASS 18 official PresentMon golden trace v2 (actual upstream test dataset, not game run)
 PASS 18/18
+PASS FrameTime identifies v2 CPU frame-start interval
+PASS official --qpc_time_ms column enables row ordering
+PASS report records actual timestamp column
+PASS QPC one-tick reversal above binary64 precision disables series
+PASS v1 QPC one-tick reversal also disables series
+PASS row-only sum on a gapped trace explicitly not elapsed duration
+PASS share-card carries row-run caveat without requiring JSON
+PASS dropped-marked rows retained and explicitly warned
+PASS 8/8; FAIL 0
+PASS named FIFO rejected without opening
+PASS directory rejected
+Total: 18 acceptance + 8 semantics + 2 input guards = 28 passed checks. Four upstream pinned official CSVs + Intel MIT license verified by SHA.
+No actual game/GPU benchmark; no Windows execution here. Native Windows CI required.

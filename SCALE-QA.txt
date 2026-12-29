@@ -1,3 +1,4 @@
+Historical measurement of original commit 7ca8e2d9412163d9a6984a237b0b1deaa5707802 (not retimed after semantic patch):
 Synthetic rows: 500000 + 500000
 Input bytes: 40673982
 elapsed_seconds=1.406 peak_child_rss_KiB=28776

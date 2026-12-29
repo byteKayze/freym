@@ -1,3 +1,8 @@
-rustc 1.85.1 (4eb161250 2025-03-15)
-cargo 1.85.1 (d73d2caf9 2024-12-31)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.33s
+Independent Linux build: Linux x86_64
+Rust 1.85.1 rustc commit 4eb161250e340c8f48f66e2b929ef4a5bed7c181. Verified official binary archives (cargo/rustc/std/rustfmt/clippy) SHA 5/5; all 22 locked crates SHA exact, notices match official archives.
+Final source main.rs SHA-256 a8e7f537002af61393a70991a1d3b3ee6d9fab5b4d2d8072d906ce3c8860a31d
+Cargo.lock SHA-256 cd7abff8460fbe6ea93e7323f46067b567b27e3d9ace60b3e7174e40d0dcb77d
+Release ELF bytes 679048; SHA-256 71e22817c2969a67e49c7c05f425633db5c3e0de1db3eca094cc6fcb3b095e46
+Actual max GLIBC symbol version 2.34; require compatible x64 glibc and libgcc_s.
+--offline --locked --release with remapped repository/dependency paths, 3.98 s incremental; fmt check passed, Clippy -D warnings passed, cargo test reports 0 Rust unit tests (Python suites: 28 real checks).
+Windows native CI will independently build/test its own exact artifact; do not use old cross-built binary.

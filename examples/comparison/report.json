@@ -2,6 +2,7 @@
   "schema": 1,
   "metric": "MsBetweenPresents",
   "interpretation": "Application Present() cadence; not display FPS",
+  "row_run_interpretation": "Consecutive selected CSV rows with metric >50 ms; sum of metric values, not verified elapsed time. Missing/nonpositive values or invalid ordering disable the series; capture gaps and displayed-frame continuity are not verified.",
   "baseline": {
     "sha256": "6e735293e5d9b7bd79828ef29f5b2e3ac1bbbadf96f0bca5430f6fde1891d104",
     "group": {
@@ -9,6 +10,7 @@
       "pid": 1,
       "swapchain": "0x1"
     },
+    "timestamp_column": "TimeInMs",
     "stats": {
       "rows": 1000,
       "valid": 1000,
@@ -38,6 +40,7 @@
       "pid": 1,
       "swapchain": "0x1"
     },
+    "timestamp_column": "TimeInMs",
     "stats": {
       "rows": 1000,
       "valid": 1000,

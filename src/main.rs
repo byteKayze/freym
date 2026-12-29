@@ -16,6 +16,11 @@ struct Key {
     pid: u32,
     swapchain: String,
 }
+#[derive(Clone, Copy)]
+enum Timestamp {
+    Counter(u64),
+    Numeric(f64),
+}
 #[derive(Default)]
 struct Group {
     samples: Vec<f64>,
@@ -23,13 +28,14 @@ struct Group {
     nonpositive: usize,
     dropped: usize,
     has_dropped: bool,
-    last_time: Option<f64>,
+    last_time: Option<Timestamp>,
     order_error: bool,
     time_column: bool,
 }
 struct Trace {
     sha256: String,
     metric: String,
+    timestamp_column: Option<String>,
     groups: BTreeMap<Key, Group>,
 }
 #[derive(Debug, Serialize)]
@@ -58,6 +64,7 @@ struct Summary {
 struct Slice<'a> {
     sha256: &'a str,
     group: &'a Key,
+    timestamp_column: Option<&'a str>,
     stats: Summary,
 }
 #[derive(Serialize)]
@@ -65,12 +72,21 @@ struct Report<'a> {
     schema: u8,
     metric: &'a str,
     interpretation: &'a str,
+    row_run_interpretation: &'static str,
     baseline: Slice<'a>,
     candidate: Slice<'a>,
     mean_change_pct: f64,
     warnings: Vec<String>,
 }
 fn read(path: &Path) -> R<Vec<u8>> {
+    // Reject ordinary non-regular paths before an open can block (e.g. a FIFO).
+    // Check the opened handle as well; this is not race protection against path replacement.
+    if !fs::metadata(path)
+        .map_err(|e| format!("{}: {e}", path.display()))?
+        .is_file()
+    {
+        return Err("regular files only".into());
+    }
     let f = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
     if !f.metadata().map_err(|e| e.to_string())?.is_file() {
         return Err("regular files only".into());
@@ -116,12 +132,13 @@ fn parse(bytes: &[u8], metric: &str) -> R<Trace> {
         "TimeInMs",
         "TimeInSeconds",
         "CPUStartTimeInMs",
+        "CPUStartQPCTime",
         "CPUStartQPC",
         "CPUStartTime",
         "QPCTime",
     ]
-    .iter()
-    .find_map(|x| col(x).ok());
+    .into_iter()
+    .find_map(|name| col(name).ok().map(|j| (j, name)));
     let mut groups: BTreeMap<Key, Group> = BTreeMap::new();
     for (i, row) in rd.records().enumerate() {
         if i >= MAX_ROWS {
@@ -152,16 +169,29 @@ fn parse(bytes: &[u8], metric: &str) -> R<Trace> {
                 swapchain: format!("0x{addr:X}"),
             })
             .or_default();
-        if let Some(j) = tc {
+        if let Some((j, name)) = tc {
             g.time_column = true;
-            match r[j].parse::<f64>() {
-                Ok(v) if v.is_finite() => {
-                    if g.last_time.is_some_and(|p| v < p) {
-                        g.order_error = true
-                    };
-                    g.last_time = Some(v);
+            // QPC counts are integers. Binary64 can collapse distinct ticks above 2^53.
+            let value = if matches!(name, "CPUStartQPC" | "QPCTime") {
+                r[j].trim().parse::<u64>().ok().map(Timestamp::Counter)
+            } else {
+                r[j].trim()
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|v| v.is_finite())
+                    .map(Timestamp::Numeric)
+            };
+            if let Some(v) = value {
+                if g.last_time.is_some_and(|p| match (p, v) {
+                    (Timestamp::Counter(p), Timestamp::Counter(v)) => v < p,
+                    (Timestamp::Numeric(p), Timestamp::Numeric(v)) => v < p,
+                    _ => true,
+                }) {
+                    g.order_error = true;
                 }
-                _ => g.order_error = true,
+                g.last_time = Some(v);
+            } else {
+                g.order_error = true;
             }
         }
         if let Some(j) = dr {
@@ -198,6 +228,7 @@ fn parse(bytes: &[u8], metric: &str) -> R<Trace> {
     Ok(Trace {
         sha256: format!("{:x}", Sha256::digest(bytes)),
         metric: canonical.into(),
+        timestamp_column: tc.map(|(j, _)| h[j].to_owned()),
         groups,
     })
 }
@@ -287,6 +318,11 @@ fn report<'a>(a: &'a Trace, ai: usize, b: &'a Trace, bi: usize) -> R<Report<'a>>
                 "{n}: chronological order unavailable; burst metric disabled"
             ));
         }
+        if let Some(n_dropped) = s.dropped.filter(|&d| d > 0) {
+            w.push(format!(
+                "{n}: {n_dropped} dropped-marked rows retained; display coverage not verified"
+            ));
+        }
         if s.over_1000ms > 0 {
             w.push(format!(
                 "{n}: {} samples > 1000 ms, retained",
@@ -302,20 +338,23 @@ fn report<'a>(a: &'a Trace, ai: usize, b: &'a Trace, bi: usize) -> R<Report<'a>>
     let interp = if a.metric == "MsBetweenPresents" {
         "Application Present() cadence; not display FPS"
     } else {
-        "Legacy PresentMon FrameTime column; not equivalent to MsBetweenPresents or display FPS"
+        "PresentMon 2.x FrameTime: CPU start to next CPU frame start; not display FPS or MsBetweenPresents"
     };
     Ok(Report {
         schema: 1,
         metric: &a.metric,
         interpretation: interp,
+        row_run_interpretation: "Consecutive selected CSV rows with metric >50 ms; sum of metric values, not verified elapsed time. Missing/nonpositive values or invalid ordering disable the series; capture gaps and displayed-frame continuity are not verified.",
         baseline: Slice {
             sha256: &a.sha256,
             group: ak,
+            timestamp_column: a.timestamp_column.as_deref(),
             stats: sa,
         },
         candidate: Slice {
             sha256: &b.sha256,
             group: bk,
+            timestamp_column: b.timestamp_column.as_deref(),
             stats: sb,
         },
         mean_change_pct: delta,
@@ -367,7 +406,7 @@ fn card(r: &Report, ag: &Group, bg: &Group) -> String {
     );
     let _ = write!(
         s,
-        r##"<rect x="72" y="896" width="936" height="235" rx="35" fill="#171f32" stroke="#3e5069"/><text x="108" y="950" font-size="30" fill="#b2bdd8">P99 (мс) • меньше лучше</text><text x="108" y="1040" font-size="60" font-weight="bold" fill="#bbabff">{}</text><text x="575" y="1040" font-size="60" font-weight="bold" fill="#7af3d9">{}</text><text x="108" y="1098" font-size="27" fill="#b2bdd8">Серия >50 мс: {}</text><text x="575" y="1098" font-size="27" fill="#b2bdd8">Серия >50 мс: {}</text><rect x="72" y="1165" width="936" height="320" rx="35" fill="#171f32" stroke="#3e5069"/><text x="108" y="1218" font-size="26" fill="#b2bdd8">ПИКИ ПО ПОРЯДКУ КАДРОВ / ОДНА ШКАЛА</text>"##,
+        r##"<rect x="72" y="896" width="936" height="235" rx="35" fill="#171f32" stroke="#3e5069"/><text x="108" y="950" font-size="30" fill="#b2bdd8">P99 (мс) • меньше лучше</text><text x="108" y="1040" font-size="60" font-weight="bold" fill="#bbabff">{}</text><text x="575" y="1040" font-size="60" font-weight="bold" fill="#7af3d9">{}</text><text x="108" y="1098" font-size="27" fill="#b2bdd8">Ряд >50 мс: {}</text><text x="575" y="1098" font-size="27" fill="#b2bdd8">Ряд >50 мс: {}</text><rect x="72" y="1165" width="936" height="320" rx="35" fill="#171f32" stroke="#3e5069"/><text x="108" y="1218" font-size="26" fill="#b2bdd8">ПИКИ ПО ПОРЯДКУ КАДРОВ / ОДНА ШКАЛА</text>"##,
         compact(a.p99_ms, 2),
         compact(b.p99_ms, 2),
         a.longest_slow_run_ms
@@ -394,13 +433,13 @@ fn card(r: &Report, ag: &Group, bg: &Group) -> String {
         }
     }
     let flag = if r.warnings.is_empty() {
-        "Метрики сопоставимы; проверьте одинаковые условия."
+        "Одинаковый столбец; проверьте условия и полноту."
     } else {
         "Есть оговорки; см. report.json перед публикацией."
     };
     let _ = write!(
         s,
-        r##"<text x="74" y="1548" font-size="28" fill="#a3b6d2">Шкала {} мс • {} / {} с выборок</text><text x="74" y="1624" font-size="29" fill="#ffda92">{}</text><text x="74" y="1686" font-size="27" fill="#a3b6d2">Исключено: A {} • B {} • пики не удаляются</text><text x="74" y="1760" font-size="24" fill="#8498b2">SHA A {} · B {}</text><text x="74" y="1820" font-size="26" fill="#a3b6d2">Локальная аналитика CSV • FREYM 0.1.0</text></g></svg>"##,
+        r##"<text x="74" y="1548" font-size="28" fill="#a3b6d2">Шкала {} мс • {} / {} с выборок</text><text x="74" y="1587" font-size="23" fill="#a3b6d2">Сумма соседних строк, не непрерывное время.</text><text x="74" y="1624" font-size="29" fill="#ffda92">{}</text><text x="74" y="1686" font-size="27" fill="#a3b6d2">Исключено: A {} • B {} • пики не удаляются</text><text x="74" y="1760" font-size="24" fill="#8498b2">SHA A {} · B {}</text><text x="74" y="1820" font-size="26" fill="#a3b6d2">Локальная аналитика CSV • FREYM 0.1.0</text></g></svg>"##,
         compact(top, 1),
         compact(a.duration_s, 2),
         compact(b.duration_s, 2),

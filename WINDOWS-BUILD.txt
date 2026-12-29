@@ -1,1 +1,1 @@
-Rust 1.85.1 cross build x86_64-pc-windows-gnu via rust-lld and MinGW import libs; initial linker setup failed, corrected with explicit CRT startup object. Final build succeeded (41.03 s). No Windows runtime on this host.
+The original commit 7ca8e2d9412163d9a6984a237b0b1deaa5707802 had a GNU cross-built PE (not runtime-tested). Old archive binaries contained absolute build paths and are withheld. Corrected source requires a new native x64 MSVC build in Windows CI (Rust 1.85.1, +crt-static, remapped build paths). No native Windows claim yet.

@@ -20,3 +20,4 @@ syn 2.0.119: MIT OR Apache-2.0 | LICENSE-MIT, LICENSE-APACHE
 typenum 1.20.1: MIT OR Apache-2.0 | LICENSE-MIT, LICENSE-APACHE, LICENSE
 unicode-ident 1.0.27: (MIT OR Apache-2.0) AND Unicode-3.0 | LICENSE-MIT, LICENSE-APACHE, LICENSE-UNICODE
 version_check 0.9.5: MIT/Apache-2.0 | LICENSE-MIT, LICENSE-APACHE
+Rust 1.85.1 standard library/runtime: MIT OR Apache-2.0 with detailed COPYRIGHT notices | rust-1.85.1/

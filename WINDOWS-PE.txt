@@ -1,10 +1,1 @@
-release/freym-linux-x64:       ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=67fb8618fa2e8ae7d8153474b9239acd1ed2e21a, for GNU/Linux 3.2.0, not stripped
-release/freym-windows-x64.exe: PE32+ executable for MS Windows 6.00 (console), x86-64, 6 sections
-	DLL Name: KERNEL32.dll
-	DLL Name: msvcrt.dll
-	DLL Name: ntdll.dll
-	DLL Name: USERENV.dll
-	DLL Name: WS2_32.dll
-	DLL Name: api-ms-win-core-synch-l1-2-0.dll
-	DLL Name: bcryptprimitives.dll
-Windows runtime not tested; native Windows CI required before final release.
+Corrected source Windows binary does not yet exist locally. The previous cross-built PE inspection does not apply to this revision. Native CI uploads exact tested PE with a SHA-256, x64 console-header validation, direct DLL import list, dynamic VC/UCRT import check and known private build-prefix audit. Native Windows runtime results pending.

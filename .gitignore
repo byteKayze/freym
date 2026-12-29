@@ -1,7 +1,8 @@
 /target/
-/fixtures/*.csv
+/fixtures/
 /output/
-/__pycache__/
+**/__pycache__/
 *.git.bundle
 
 /release/
+/native-artifact/

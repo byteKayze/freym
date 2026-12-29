@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
 """Independent subprocess acceptance. Public upstream fixtures optional and never bundled."""
 import csv, hashlib, json, math, os, pathlib, random, subprocess, sys, tempfile, xml.etree.ElementTree as ET
+from upstream_fixtures import EXPECTED, LICENSE, verify_file
 BIN=pathlib.Path(sys.argv[1] if len(sys.argv)>1 else 'target/release/freym').resolve()
 FIX=pathlib.Path('fixtures').resolve()
+REQUIRE_FIXTURES='--require-fixtures' in sys.argv[2:]
+if REQUIRE_FIXTURES:
+ for name in EXPECTED:
+  verify_file(FIX,name)
 count=0
 
 def check(cond, name):
@@ -33,7 +38,7 @@ def oracle(xs):
 def close(act, exp): return all(math.isclose(act[k],v,rel_tol=1e-10,abs_tol=1e-10) for k,v in exp.items())
 
 def compare(a,ai,b,bi,m,out):
- r=json.loads(cli('compare',a,ai,b,bi,m,out)); assert r==json.loads((out/'report.json').read_text());root=ET.parse(out/'card.svg').getroot();assert root.get('width')=='1080' and root.get('height')=='1920';return r
+ r=json.loads(cli('compare',a,ai,b,bi,m,out)); assert r==json.loads((out/'report.json').read_text(encoding='utf-8'));root=ET.parse(out/'card.svg').getroot();assert root.get('width')=='1080' and root.get('height')=='1920';return r
 
 with tempfile.TemporaryDirectory() as td:
  p=pathlib.Path(td); a=p/'a.csv'; b=p/'b.csv'; x=[60]+[10]*9;x=x*100; y=[60]*100+[10]*900
@@ -57,7 +62,8 @@ with tempfile.TemporaryDirectory() as td:
  rng=random.Random(137);x=[rng.choice([6.94,8.33,16.67,55,120]) for _ in range(1913)]; y=[rng.choice([8.33,16.67,45,99]) for _ in range(2003)];make(a,x);make(b,y);r=compare(a,1,b,1,'presents',p/'random');check(close(r['baseline']['stats'],oracle(x)) and close(r['candidate']['stats'],oracle(y)),'seeded random data independent oracle')
  for fmt,m,idx,metric in [('v1','presents',5,'msBetweenPresents'),('v2','frametime',3,'FrameTime')]:
   a,b=FIX/f'test_case_0_{fmt}.csv',FIX/f'test_case_1_{fmt}.csv'
-  if not (a.exists() and b.exists()): continue
+  if not (a.exists() or b.exists()) and not REQUIRE_FIXTURES: continue
+  for name in [LICENSE,a.name,b.name]: verify_file(FIX,name)
   r=compare(a,10,b,idx,m,p/f'upstream_{fmt}')
   for file,key in [(a,'baseline'),(b,'candidate')]:
    s=r[key];k=s['group'];rr=list(csv.DictReader(file.open(encoding='utf-8-sig')));xs=[float(row[metric]) for row in rr if row['Application']==k['application'] and int(row['ProcessID'])==k['pid'] and int(row['SwapChainAddress'],16)==int(k['swapchain'],16)]
