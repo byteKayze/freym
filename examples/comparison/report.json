@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "metric": "MsBetweenPresents",
+  "interpretation": "Application Present() cadence; not display FPS",
+  "baseline": {
+    "sha256": "6e735293e5d9b7bd79828ef29f5b2e3ac1bbbadf96f0bca5430f6fde1891d104",
+    "group": {
+      "application": "Synthetic.exe",
+      "pid": 1,
+      "swapchain": "0x1"
+    },
+    "stats": {
+      "rows": 1000,
+      "valid": 1000,
+      "missing": 0,
+      "nonpositive": 0,
+      "dropped": 0,
+      "duration_s": 15.0,
+      "avg_fps": 66.66666666666667,
+      "p50_ms": 10.0,
+      "p95_ms": 60.0,
+      "p99_ms": 60.0,
+      "max_ms": 60.0,
+      "slow1_mean_fps": 16.666666666666668,
+      "slow1_samples": 10,
+      "over_50ms": 100,
+      "over_1000ms": 0,
+      "longest_slow_run_frames": 1,
+      "longest_slow_run_ms": 60.0,
+      "slow_time_pct": 40.0,
+      "chronological_check": true
+    }
+  },
+  "candidate": {
+    "sha256": "e9f4f8ae4da90b5e1440a7504da5a8e79734ac461f4ec77afbda437c72e3d7ac",
+    "group": {
+      "application": "Synthetic.exe",
+      "pid": 1,
+      "swapchain": "0x1"
+    },
+    "stats": {
+      "rows": 1000,
+      "valid": 1000,
+      "missing": 0,
+      "nonpositive": 0,
+      "dropped": 0,
+      "duration_s": 15.0,
+      "avg_fps": 66.66666666666667,
+      "p50_ms": 10.0,
+      "p95_ms": 60.0,
+      "p99_ms": 60.0,
+      "max_ms": 60.0,
+      "slow1_mean_fps": 16.666666666666668,
+      "slow1_samples": 10,
+      "over_50ms": 100,
+      "over_1000ms": 0,
+      "longest_slow_run_frames": 100,
+      "longest_slow_run_ms": 6000.0,
+      "slow_time_pct": 40.0,
+      "chronological_check": true
+    }
+  },
+  "mean_change_pct": 0.0,
+  "warnings": []
+}

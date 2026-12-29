@@ -1,0 +1,1 @@
+Rust 1.85.1 cross build x86_64-pc-windows-gnu via rust-lld and MinGW import libs; initial linker setup failed, corrected with explicit CRT startup object. Final build succeeded (41.03 s). No Windows runtime on this host.

@@ -1,0 +1,19 @@
+PASS 01 UTF-8 BOM, Cyrillic and isolated processes
+PASS 02 independent exact metric oracle
+PASS 03 equal histogram, 100x contiguous slow burst
+PASS 04 input SHA-256 exact
+PASS 05 never overwrite output directory
+PASS 06 cross-application comparison blocked
+PASS 07 no implicit metric substitution
+PASS 08 out-of-range selection
+PASS 09 exclusions explicit, burst invalidated
+PASS 10 nonmonotonic trace refuses burst claim
+PASS 11 outlier retained and warning
+PASS 12 malformed metric values refuse
+PASS 13 nonfinite rejected
+PASS 14 ambiguous headers rejected
+PASS 15 truncated row rejected
+PASS 16 seeded random data independent oracle
+PASS 17 official PresentMon golden trace v1 (actual upstream test dataset, not game run)
+PASS 18 official PresentMon golden trace v2 (actual upstream test dataset, not game run)
+PASS 18/18
