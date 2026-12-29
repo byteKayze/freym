@@ -33,3 +33,5 @@ PASS named FIFO rejected without opening
 PASS directory rejected
 Total: 18 acceptance + 8 semantics + 2 input guards = 28 passed checks. Four upstream pinned official CSVs + Intel MIT license verified by SHA.
 No actual game/GPU benchmark; no Windows execution here. Native Windows CI required.
+
+Published native CI: 52523004498, commit 33acb46743847285ff5c30e7289c8e00031ebf89. Linux 28 CLI checks, Windows 27 CLI checks (one POSIX-only guard omitted); native fmt/clippy pass. Exact downloaded Linux binary independently passed 28/28. Linux SHA256 c174f24414af2c7fe6a8d4187c51feca9f5d16c0b5e3786f6280e95fe7cb979f; Windows SHA256 746fdc601e3e8253d8e9850c9aca41b6813700c153f0309f30acbb58440e865c. Both native evidence records are packaged; Cargo.lock physical hash differs on Windows only due to CRLF checkout (verified). All four public release payload hashes matched by anonymous downloads.

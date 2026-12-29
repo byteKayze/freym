@@ -6,6 +6,10 @@
 
 ![Результат воспроизводимого синтетического эксперимента](examples/comparison/card.png)
 
+## Скачать 0.1.0
+
+[Windows x64 EXE](https://github.com/byteKayze/freym/releases/download/v0.1.0/freym-windows-x64.exe) · [Linux x64](https://github.com/byteKayze/freym/releases/download/v0.1.0/freym-linux-x64) · [ZIP и SHA-256](https://github.com/byteKayze/freym/releases/tag/v0.1.0).
+
 ## Как пользоваться
 
 В PowerShell или терминале Linux (не нужно запускать от администратора):
@@ -38,8 +42,8 @@ cargo clippy --locked --all-targets -- -D warnings
 python3 tests/acceptance.py target/release/freym
 ```
 
-Rust 1.85.1. Windows x64: целевой минимум стандартного Rust toolchain — Windows 10, но фактически проверенные среды указываются в отчёте CI. Linux x64: требуется glibc и libgcc_s; у первоначального проверенного ELF максимум GLIBC_2.34, у итогового реального release binary требуется заново проверить `readelf --version-info`. Windows `python tests/acceptance.py target/release/freym.exe`. `python tests/fetch_fixtures.py` скачивает четыре публичных тестовых CSV и оригинальную MIT-лицензию с закреплённого upstream коммита, проверяет все SHA-256. `python tests/acceptance.py target/release/freym --require-fixtures` требует эти fixtures и заново проверяет их хеши (Windows — .exe). `python tests/regressions.py target/release/freym` проверяет семантику временных столбцов и границы ряда. Файлы upstream не распространяются в данном репозитории. Никаких игровых измерений на физическом GPU не проводилось.
+Rust 1.85.1. Windows x64: целевой минимум стандартного Rust toolchain — Windows 10, но фактически проверенные среды указываются в отчёте CI. Linux x64: требуется glibc и libgcc_s; итоговый релиз требует glibc 2.34 или новее. Windows `python tests/acceptance.py target/release/freym.exe`. `python tests/fetch_fixtures.py` скачивает четыре публичных тестовых CSV и оригинальную MIT-лицензию с закреплённого upstream коммита, проверяет все SHA-256. `python tests/acceptance.py target/release/freym --require-fixtures` требует эти fixtures и заново проверяет их хеши (Windows — .exe). `python tests/regressions.py target/release/freym` проверяет семантику временных столбцов и границы ряда. Файлы upstream не распространяются в данном репозитории. Никаких игровых измерений на физическом GPU не проводилось.
 
 MIT. Условия зависимостей включены в `licenses/`.
 
-Исправленный Linux-кандидат: 18/18 acceptance + 8/8 семантических регрессий + 2/2 проверок regular-file, fmt и Clippy. В CI итоговые нативные бинарники заново собираются и тестируются (включая pinned fixtures), проверяются SHA-256, системные зависимости и приватные build paths. Sample JSON/SVG/PNG обновлены, notices Rust std и crate dependencies приложены. Старые cross-build файлы не предназначены для выпуска. Нативный запуск Windows исправленного исходника пока не проверен: необходим зелёный Windows CI.
+Исправленный Linux-кандидат: 18/18 acceptance + 8/8 семантических регрессий + 2/2 проверок regular-file, fmt и Clippy. В CI итоговые нативные бинарники заново собираются и тестируются (включая pinned fixtures), проверяются SHA-256, системные зависимости и приватные build paths. Sample JSON/SVG/PNG обновлены, notices Rust std и crate dependencies приложены. Старые cross-build файлы не предназначены для выпуска. [Нативный CI 52523004498](https://github.com/byteKayze/freym/actions/runs/52523004498) зелёный: Linux 18+8+2, Windows 18+8+1 проверка (FIFO проверяется только на POSIX). Cargo test не содержит unit-тестов; числа относятся к CLI-проверкам. Скачанный Linux-бинарник независимо прошёл 28/28. Windows Server 2025, статический CRT; пути сборки проверены, 4/4 публичных SHA-256 совпали.
